@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internet Segura - Guia para a Melhor Idade</title>
+    <style>
+        /* --- CONFIGURAÇÕES DE ACESSIBILIDADE E VARIÁVEIS (DESIGN TOKENS) --- */
+        html {
+            scroll-behavior: smooth; /* Permite rolagem suave pelo botão de ajuda */
+        }
+
+        :root {
+            /* Cores - Modo Claro de Alto Contraste */
+            --bg-principal: #f8fafc;
+            --bg-card: #ffffff;
+            --texto-principal: #1e293b;
+            --texto-secundario: #475569;
+            --cor-primaria: #0284c7;
+            --cor-primaria-hover: #0369a1;
+            --cor-seguranca: #16a34a;
+            --cor-perigo: #dc2626;
+            --cor-perigo-brilho: rgba(220, 38, 38, 0.2);
+            --cor-alerta: #d97706;
+            --borda: #cbd5e1;
+            
+            /* Tipografia Padrão Adaptada (Grande e Espaçada) */
+            --fonte-base: 18px;
+            --tamanho-titulo-principal: 2.25rem;
+            --tamanho-titulo-secao: 1.65rem;
+            --tamanho-paragrafo: 1.2rem;
+            --tamanho-detalhe: 1rem;
+            --espacamento-linhas: 1.6;
+            
+            /* Bordas e Sombras */
+            --raio-borda: 16px;
+            --sombra: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --transicao: all 0.25s ease-in-out;
+        }
+
+        /* --- TRUQUE CSS: MODO ESCURO (Ativado via Checkbox) --- */
+        #modo-noturno-toggle:checked ~ .app-container {
+            --bg-principal: #0f172a;
+            --bg-card: #1e293b;
+            --texto-principal: #f8fafc;
+            --texto-secundario: #cbd5e1;
+            --cor-primaria: #38bdf8;
+            --cor-primaria-hover: #7dd3fc;
+            --borda: #475569;
+            --sombra: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --cor-perigo-brilho: rgba(239, 68, 68, 0.4);
+        }
+
+        /* --- TRUQUE CSS: FONTE EXTRA GRANDE (Ativado via Checkbox) --- */
+        #fonte-grande-toggle:checked ~ .app-container {
+            --fonte-base: 22px;
+            --tamanho-titulo-principal: 2.6rem;
+            --tamanho-titulo-secao: 1.95rem;
+            --tamanho-paragrafo: 1.4rem;
+            --tamanho-detalhe: 1.15rem;
+        }
+
+        /* --- ESTILOS GERAIS --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #cbd5e1; /* Cor de fundo externa */
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Ocultar elementos de controle mantendo-os acessíveis a leitores de tela */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
+
+        /* Container Principal */
+        .app-container {
+            font-size: var(--fonte-base);
+            line-height: var(--espacamento-linhas);
+            color: var(--texto-principal);
+            background-color: var(--bg-principal);
+            width: 100%;
+            max-width: 780px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transicao);
+            box-shadow: 0 0 32px rgba(0, 0, 0, 0.2);
+            padding-bottom: 40px;
+        }
+
+        /* --- BARRA DE ACESSIBILIDADE FIXA --- */
+        .barra-acessibilidade {
+            background-color: var(--bg-card);
+            border-bottom: 2px solid var(--borda);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            transition: var(--transicao);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .barra-titulo {
+            font-size: var(--tamanho-detalhe);
+            font-weight: bold;
+            color: var(--cor-primaria);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .botoes-controle {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Botões de controle de acessibilidade */
+        .btn-controle {
+            background-color: var(--bg-principal);
+            border: 2px solid var(--cor-primaria);
+            color: var(--cor-primaria);
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: var(--tamanho-detalhe);
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            user-select: none;
+            transition: var(--transicao);
+        }
+
+        .btn-controle:hover, .btn-controle:focus {
+            background-color: var(--cor-primaria);
+            color: #ffffff;
+            outline: 3px solid var(--cor-primaria-hover);
+            outline-offset: 2px;
+        }
+
+        /* Feedback visual dos botões ativados */
+        #modo-noturno-toggle:checked ~ .app-container .btn-controle[for="modo-noturno-toggle"] {
+            background-color: var(--cor-primaria);
+            color: var(--bg-card);
+        }
+
+        #fonte-grande-toggle:checked ~ .app-container .btn-controle[for="fonte-grande-toggle"] {
+            background-color: var(--cor-primaria);
+            color: var(--bg-card);
+        }
+
+        /* --- TRUQUE CSS: EXIBIÇÃO DO MODAL DE ACORDO COM O CHECKBOX --- */
+        #modal-guia-toggle:checked ~ .app-container .modal-overlay {
+            display: flex;
+        }
+
+        /* --- TRUQUE CSS: EXIBIÇÃO DO MODAL DE AJUDA URGENTE --- */
+        #modal-ajuda-toggle:checked ~ .app-container .modal-ajuda-overlay {
+            display: flex;
+        }
+
+        /* --- ESTILOS DO MODAL DE NAVEGAÇÃO --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.7);
+            display: none; /* Escondido por padrão */
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+            transition: var(--transicao);
+        }
+
+        /* --- ESTILOS DO NOVO MODAL DE AJUDA URGENTE --- */
+        .modal-ajuda-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.85); /* Fundo um pouco mais escuro para focar na emergência */
+            display: none; /* Escondido por padrão */
+            justify-content: center;
+            align-items: center;
+            z-index: 300; /* Fica acima até mesmo do guia de atalhos */
+            padding: 20px;
+            backdrop-filter: blur(8px);
+            transition: var(--transicao);
+        }
+
+        .modal-ajuda-corpo {
+            background-color: var(--bg-card);
+            border: 4px solid var(--cor-perigo); /* Borda vermelha chamativa */
+            border-radius: var(--raio-borda);
+            width: 100%;
+            max-width: 540px;
+            padding: 32px 28px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            text-align: center;
+            animation: surgir-modal 0.25s ease-out;
+        }
+
+        .modal-corpo {
+            background-color: var(--bg-card);
+            border: 3px solid var(--cor-primaria);
+            border-radius: var(--raio-borda);
+            width: 100%;
+            max-width: 540px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: surgir-modal 0.25s ease-out;
+        }
+
+        @keyframes surgir-modal {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-titulo {
+            font-size: var(--tamanho-titulo-secao);
+            color: var(--texto-principal);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid var(--borda);
+            padding-bottom: 12px;
+        }
+
+        .modal-descricao {
+            font-size: var(--tamanho-paragrafo);
+            color: var(--texto-secundario);
+            margin-bottom: 20px;
+        }
+
+        .modal-botoes-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .modal-btn-atalho {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background-color: var(--bg-principal);
+            border: 2px solid var(--borda);
+            border-radius: 12px;
+            padding: 16px;
+            text-decoration: none;
+            color: var(--texto-principal);
+            font-weight: bold;
+            font-size: var(--tamanho-paragrafo);
+            transition: var(--transicao);
+        }
+
+        .modal-btn-atalho:hover, .modal-btn-atalho:focus {
+            border-color: var(--cor-primaria);
+            background-color: rgba(2, 132, 199, 0.1);
+            outline: none;
+        }
+
+        .modal-btn-fechar {
+            display: block;
+            text-align: center;
+            background-color: var(--cor-perigo);
+            color: #ffffff;
+            font-size: var(--tamanho-paragrafo);
+            font-weight: bold;
+            padding: 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            border: 2px solid #fca5a5;
+            user-select: none;
+            transition: var(--transicao);
+        }
+
+        .modal-btn-fechar:hover, .modal-btn-fechar:focus {
+            background-color: #b91c1c;
+            outline: 3px solid var(--texto-principal);
+        }
+
+        .modal-ajuda-texto {
+            font-size: calc(var(--tamanho-paragrafo) * 0.85);
+            color: var(--texto-secundario);
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        /* --- SEÇÃO 1: BANNER DE INÍCIO COM BOTÃO DE AJUDA --- */
+        .banner-inicio {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.15), rgba(3, 105, 161, 0.05));
+            border-bottom: 2px solid var(--borda);
+            padding: 40px 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logo-svg {
+            width: 80px;
+            height: 80px;
+            fill: var(--cor-primaria);
+        }
+
+        h1 {
+            font-size: var(--tamanho-titulo-principal);
+            line-height: 1.2;
+            color: var(--texto-principal);
+        }
+
+        .subtitulo {
+            font-size: var(--tamanho-paragrafo);
+            color: var(--texto-secundario);
+            max-width: 600px;
+        }
+
+        /* O Botão de Ajuda Urgente com efeito de pulso para chamar atenção */
+        .btn-ajuda-urgente {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background-color: var(--cor-perigo);
+            color: #ffffff;
+            font-size: calc(var(--tamanho-paragrafo) * 1.1);
+            font-weight: 800;
+            text-decoration: none;
+            padding: 20px 36px;
+            border-radius: 50px;
+            border: 3px solid #fca5a5;
+            box-shadow: 0 0 0 0 var(--cor-perigo-brilho), var(--sombra);
+            animation: pulsar 2s infinite;
+            cursor: pointer;
+            transition: var(--transicao);
+            max-width: 100%;
+        }
+
+        .btn-ajuda-urgente:hover, .btn-ajuda-urgente:focus {
+            background-color: #b91c1c;
+            transform: scale(1.05);
+            outline: 4px solid var(--texto-principal);
+            outline-offset: 4px;
+        }
+
+        @keyframes pulsar {
+            0% {
+                box-shadow: 0 0 0 0 var(--cor-perigo-brilho), 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(220, 38, 38, 0), 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0), 0 4px 12px rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        /* --- CONTEÚDO --- */
+        main {
+            padding: 24px;
+        }
+
+        .secao-container {
+            margin-bottom: 44px;
+        }
+
+        .secao-titulo {
+            font-size: var(--tamanho-titulo-secao);
+            color: var(--texto-principal);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 3px solid var(--cor-primaria);
+            padding-bottom: 8px;
+            width: fit-content;
+        }
+
+        /* --- SEÇÃO 2: DICAS IMPORTANTES (3 Cartões Simples) --- */
+        .grid-dicas {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .cartao-dica {
+            background-color: var(--bg-card);
+            border: 2px solid var(--borda);
+            border-radius: var(--raio-borda);
+            padding: 24px;
+            box-shadow: var(--sombra);
+            transition: var(--transicao);
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .cartao-dica:hover {
+            border-color: var(--cor-primaria);
+            transform: translateY(-2px);
+        }
+
+        .cartao-icone-container {
+            background-color: rgba(2, 132, 199, 0.1);
+            border-radius: 50%;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .cartao-dica h3 {
+            font-size: calc(var(--tamanho-paragrafo) * 1.1);
+            margin-bottom: 8px;
+            color: var(--texto-principal);
+        }
+
+        .cartao-dica p {
+            color: var(--texto-secundario);
+            font-size: var(--tamanho-paragrafo);
+        }
+
+        /* --- SEÇÃO 3: DIREITOS NA INTERNET (Texto Explicativo) --- */
+        .box-direitos {
+            background-color: var(--bg-card);
+            border: 2px solid var(--borda);
+            border-radius: var(--raio-borda);
+            padding: 28px;
+            box-shadow: var(--sombra);
+        }
+
+        .direitos-introducao {
+            font-size: var(--tamanho-paragrafo);
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--cor-primaria);
+        }
+
+        .direitos-texto {
+            font-size: var(--tamanho-paragrafo);
+            color: var(--texto-secundario);
+            margin-bottom: 20px;
+        }
+
+        .lista-direitos {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .lista-direitos li {
+            position: relative;
+            padding-left: 40px;
+            font-size: var(--tamanho-paragrafo);
+            color: var(--texto-principal);
+        }
+
+        .lista-direitos li::before {
+            content: "⚖️";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 1.3rem;
+        }
+
+        /* --- SEÇÃO 4: COMO SABER SE ESTOU CAINDO EM GOLPE? (Sinais) --- */
+        .box-golpe {
+            background-color: var(--bg-card);
+            border: 2px solid var(--borda);
+            border-radius: var(--raio-borda);
+            padding: 28px;
+            box-shadow: var(--sombra);
+        }
+
+        .golpe-alerta {
+            font-size: var(--tamanho-paragrafo);
+            margin-bottom: 24px;
+            color: var(--texto-secundario);
+        }
+
+        .sinal-alerta {
+            display: flex;
+            gap: 16px;
+            padding: 20px;
+            background-color: var(--bg-principal);
+            border-left: 6px solid var(--cor-alerta);
+            border-radius: 4px 12px 12px 4px;
+            margin-bottom: 16px;
+            transition: var(--transicao);
+        }
+
+        .sinal-alerta:last-child {
+            margin-bottom: 0;
+        }
+
+        .sinal-icone {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .sinal-conteudo h4 {
+            font-size: var(--tamanho-paragrafo);
+            font-weight: bold;
+            color: var(--texto-principal);
+            margin-bottom: 6px;
+        }
+
+        .sinal-conteudo p {
+            font-size: calc(var(--tamanho-paragrafo) * 0.95);
+            color: var(--texto-secundario);
+        }
+
+        /* --- TELEFONES DE EMBERGÊNCIA (ALVO DO BOTÃO DE AJUDA) --- */
+        .secao-ajuda {
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+            border: 3px solid #fca5a5;
+            border-radius: var(--raio-borda);
+            padding: 28px;
+            text-align: center;
+            box-shadow: var(--sombra);
+            transition: var(--transicao);
+            scroll-margin-top: 100px; /* Garante que fique visível ao rolar */
+        }
+
+        #modo-noturno-toggle:checked ~ .app-container .secao-ajuda {
+            background: linear-gradient(135deg, #450a0a, #7f1d1d);
+            border-color: #fca5a5;
+        }
+
+        .ajuda-titulo {
+            font-size: var(--tamanho-titulo-secao);
+            color: #991b1b;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        #modo-noturno-toggle:checked ~ .app-container .ajuda-titulo {
+            color: #fecaca;
+        }
+
+        .ajuda-texto {
+            font-size: var(--tamanho-paragrafo);
+            margin-bottom: 24px;
+            color: #7f1d1d;
+        }
+
+        #modo-noturno-toggle:checked ~ .app-container .ajuda-texto {
+            color: #fca5a5;
+        }
+
+        .telefones-lista {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 480px) {
+            .telefones-lista {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .tel-item {
+            background-color: var(--bg-card);
+            border: 2px solid #fca5a5;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: var(--texto-principal);
+            transition: var(--transicao);
+        }
+
+        .tel-item:hover, .tel-item:focus {
+            transform: scale(1.04);
+            border-color: var(--cor-perigo);
+            outline: 3px solid var(--cor-perigo);
+            outline-offset: 2px;
+        }
+
+        .tel-numero {
+            font-size: var(--tamanho-titulo-secao);
+            font-weight: bold;
+            color: var(--cor-perigo);
+        }
+
+        .tel-nome {
+            font-size: var(--tamanho-detalhe);
+            color: var(--texto-secundario);
+            font-weight: bold;
+        }
+
+        /* --- RODAPÉ --- */
+        footer {
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--borda);
+            padding: 24px;
+            text-align: center;
+            font-size: var(--tamanho-detalhe);
+            color: var(--texto-secundario);
+            margin-top: 40px;
+            transition: var(--transicao);
+        }
+
+        footer p {
+            margin-bottom: 8px;
+        }
+
+        /* --- ACESSIBILIDADE DE TECLADO --- */
+        *:focus-visible {
+            outline: 4px solid var(--cor-primaria);
+            outline-offset: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Controles de acessibilidade ocultos de tela -->
+    <input type="checkbox" id="modo-noturno-toggle" class="sr-only" aria-label="Ativar Modo Noturno">
+    <input type="checkbox" id="fonte-grande-toggle" class="sr-only" aria-label="Aumentar tamanho do texto">
+    <input type="checkbox" id="modal-guia-toggle" class="sr-only" aria-label="Abrir guia rápido de atalhos">
+    <input type="checkbox" id="modal-ajuda-toggle" class="sr-only" aria-label="Abrir ajuda de emergência">
+
+    <!-- Container do aplicativo -->
+    <div class="app-container">
+        
+        <!-- Barra superior fixa de ferramentas -->
+        <nav class="barra-acessibilidade" aria-label="Acessibilidade">
+            <div class="barra-titulo">
+                <svg class="logo-svg" style="width:24px; height:24px;" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/>
+                </svg>
+                <span>Navegação Segura</span>
+            </div>
+            <div class="botoes-controle">
+                <!-- Novo botão de atalho para o Modal -->
+                <label for="modal-guia-toggle" class="btn-controle" tabindex="0" role="button" aria-pressed="false">
+                    🗺️ Atalhos do App
+                </label>
+                <label for="fonte-grande-toggle" class="btn-controle" tabindex="0" role="button" aria-pressed="false">
+                    <span>A<span>+</span></span> Texto Maior
+                </label>
+                <label for="modo-noturno-toggle" class="btn-controle" tabindex="0" role="button" aria-pressed="false">
+                    🌙 Modo Escuro
+                </label>
+            </div>
+        </nav>
+
+        <!-- NOVO MODAL ACESSÍVEL (PAGINAÇÃO INTERNA VIA CSS ANCHORS) -->
+        <div class="modal-overlay" role="dialog" aria-labelledby="modal-titulo-id" aria-describedby="modal-desc-id">
+            <div class="modal-corpo">
+                <h2 class="modal-titulo" id="modal-titulo-id">🗺️ Atalhos Práticos</h2>
+                <p class="modal-descricao" id="modal-desc-id">Escolha qual parte do aplicativo você quer ver agora:</p>
+                
+                <div class="modal-botoes-grid">
+                    <!-- Cada atalho rola para a seção e fecha o modal quando o usuário clica no botão "Fechar" -->
+                    <a href="#inicio" class="modal-btn-atalho">
+                        <span>🏠</span> Ir para o Início do Site
+                    </a>
+                    <a href="#titulo-dicas" class="modal-btn-atalho">
+                        <span>💡</span> Ler as 3 Dicas de Segurança
+                    </a>
+                    <a href="#titulo-direitos" class="modal-btn-atalho">
+                        <span>⚖️</span> Ver Meus Direitos na Internet
+                    </a>
+                    <a href="#titulo-golpe" class="modal-btn-atalho">
+                        <span>🔍</span> Aprender a Identificar Golpes
+                    </a>
+                    <label for="modal-ajuda-toggle" class="modal-btn-atalho" style="color: var(--cor-perigo); border-color: #fca5a5; cursor: pointer;">
+                        <span>🚨</span> Ver Telefones de Ajuda Urgente
+                    </label>
+                </div>
+
+                <!-- Botão que fecha o modal mudando o estado do checkbox -->
+                <label for="modal-guia-toggle" class="modal-btn-fechar" tabindex="0" role="button">
+                    ❌ FECHAR ESTA TELA
+                </label>
+                
+                <p class="modal-ajuda-texto">Dica: Após clicar em um atalho, clique em "Fechar" para ler o conteúdo escolhido!</p>
+            </div>
+        </div>
+
+        <!-- NOVO MODAL DE AJUDA DE EMERGÊNCIA (SOBREPOSTO) -->
+        <div class="modal-ajuda-overlay" role="dialog" aria-labelledby="modal-ajuda-titulo-id" aria-describedby="modal-ajuda-desc-id">
+            <div class="modal-ajuda-corpo">
+                <h2 class="ajuda-titulo" id="modal-ajuda-titulo-id" style="font-size: var(--tamanho-titulo-secao); margin-bottom: 12px; color: #991b1b;">🚨 Ligue para Alguém de Confiança!</h2>
+                <p class="ajuda-texto" id="modal-ajuda-desc-id" style="font-size: var(--tamanho-paragrafo); margin-bottom: 24px; color: #7f1d1d;">
+                    Se você acha que caiu em um golpe, ou se enviou dados e senhas para alguém suspeito, não se desespere e não tenha vergonha. Ligue agora para estas centrais oficiais:
+                </p>
+                
+                <div class="telefones-lista" style="margin-bottom: 28px;">
+                    <!-- Links funcionais de telefone usando padrão 'tel:' -->
+                    <a href="tel:190" class="tel-item" title="Ligar para a Polícia Militar">
+                        <span class="tel-numero">190</span>
+                        <span class="tel-nome">Polícia Militar</span>
+                    </a>
+                    <a href="tel:100" class="tel-item" title="Ligar para os Direitos Humanos (Disque 100)">
+                        <span class="tel-numero">100</span>
+                        <span class="tel-nome">Direitos Humanos</span>
+                    </a>
+                </div>
+
+                <!-- Botão que fecha o modal de ajuda mudando o estado do checkbox -->
+                <label for="modal-ajuda-toggle" class="modal-btn-fechar" tabindex="0" role="button">
+                    ❌ FECHAR ESTA TELA
+                </label>
+            </div>
+        </div>
+
+        <!-- SEÇÃO 1: BANNER DE INÍCIO COM BOTÃO DE AJUDA FUNCIONAL -->
+        <header class="banner-inicio" id="inicio">
+            <div class="logo-container">
+                <svg class="logo-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#0284c7"/>
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 15.5c-2.48 0-4.5-2.02-4.5-4.5s2.02-4.5 4.5-4.5 4.5 2.02 4.5 4.5-2.02 4.5-4.5 4.5z" fill="#0369a1"/>
+                </svg>
+            </div>
+            <h1>Olá! Seja muito bem-vindo.</h1>
+            <p class="subtitulo">Criamos este espaço para você aprender a mexer na internet e no celular sem medos. Suas dúvidas e sua segurança são nossa maior prioridade!</p>
+            
+            <!-- Botão de Ajuda Urgente: Agora atua como controle de abertura do modal -->
+            <label for="modal-ajuda-toggle" class="btn-ajuda-urgente" role="button" tabindex="0">
+                <span>🚨</span> BOTÃO DE AJUDA URGENTE
+            </label>
+        </header>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main>
+
+            <!-- SEÇÃO 2: DICAS IMPORTANTES -->
+            <section class="secao-container" aria-labelledby="titulo-dicas">
+                <h2 class="secao-titulo" id="titulo-dicas">💡 3 Dicas Simples de Segurança</h2>
+                <div class="grid-dicas">
+                    
+                    <!-- Dica 1 -->
+                    <article class="cartao-dica">
+                        <div class="cartao-icone-container">
+                            <span style="font-size: 1.8rem;" aria-hidden="true">🔑</span>
+                        </div>
+                        <div>
+                            <h3>1. Crie senhas fáceis para você, mas difíceis para os outros</h3>
+                            <p>Evite usar apenas datas de aniversário. Use uma frase simples que você adore e misture com alguns números. Exemplo: <strong>CafeComBolo#50</strong>.</p>
+                        </div>
+                    </article>
+
+                    <!-- Dica 2 -->
+                    <article class="cartao-dica">
+                        <div class="cartao-icone-container">
+                            <span style="font-size: 1.8rem;" aria-hidden="true">🛑</span>
+                        </div>
+                        <div>
+                            <h3>2. Desconfie de pressa ou ameaças</h3>
+                            <p>Desconfie se receber mensagens dizendo que sua conta do banco ou sua aposentadoria vão ser canceladas imediatamente caso você não clique em um link ou faça um pagamento.</p>
+                        </div>
+                    </article>
+
+                    <!-- Dica 3 -->
+                    <article class="cartao-dica">
+                        <div class="cartao-icone-container">
+                            <span style="font-size: 1.8rem;" aria-hidden="true">💬</span>
+                        </div>
+                        <div>
+                            <h3>3. Não clique em links estranhos</h3>
+                            <p>Seja por mensagem de texto (SMS) ou no WhatsApp, nunca clique em botões azuis ou links vindos de contatos desconhecidos. Eles podem ser armadilhas para roubar dados.</p>
+                        </div>
+                    </article>
+
+                </div>
+            </section>
+
+            <!-- SEÇÃO 3: DIREITOS NA INTERNET -->
+            <section class="secao-container" aria-labelledby="titulo-direitos">
+                <h2 class="secao-titulo" id="titulo-direitos">⚖️ Seus Direitos na Internet</h2>
+                <div class="box-direitos">
+                    <p class="direitos-introducao">Você não está sozinho no ambiente digital. A lei protege você!</p>
+                    <p class="direitos-texto">Assim como nas lojas físicas, você tem direitos muito claros quando navega na internet ou faz compras online:</p>
+                    
+                    <ul class="lista-direitos">
+                        <li>
+                            <strong>Direito de se arrepender (7 Dias):</strong> Se você comprar qualquer produto ou serviço pela internet, você pode desistir da compra em até 7 dias e receber todo o seu dinheiro de volta, sem precisar dar nenhuma justificativa.
+                        </li>
+                        <li>
+                            <strong>Proteção aos seus dados pessoais:</strong> Nenhuma empresa ou site pode vender, compartilhar ou usar suas informações (como seu nome, telefone ou CPF) sem que você dê uma autorização muito clara.
+                        </li>
+                        <li>
+                            <strong>Respeito e Acessibilidade:</strong> O Estatuto da Pessoa Idosa garante que você tem direito a serviços públicos e privados de forma simplificada, paciente e com telas fáceis de ler.
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- SEÇÃO 4: COMO SABER SE ESTOU CAINDO EM UM GOLPE? -->
+            <section class="secao-container" aria-labelledby="titulo-golpe">
+                <h2 class="secao-titulo" id="titulo-golpe">🔍 Como Saber se é Golpe?</h2>
+                <div class="box-golpe">
+                    <p class="golpe-alerta">Fique muito atento! Os golpistas costumam agir com comportamentos muito parecidos. Observe se a pessoa ou a mensagem apresenta estas atitudes:</p>
+                    
+                    <!-- Atitude 1 -->
+                    <div class="sinal-alerta">
+                        <span class="sinal-icone" aria-hidden="true">🤐</span>
+                        <div class="sinal-conteudo">
+                            <h4>Pedir Segredo ou Sigilo</h4>
+                            <p>Se o suposto atendente pedir para você <em>"não contar para o seu filho ou parente"</em> ou pedir para você resolver tudo sozinho agora mesmo, pare imediatamente. É golpe.</p>
+                        </div>
+                    </div>
+
+                    <!-- Atitude 2 -->
+                    <div class="sinal-alerta">
+                        <span class="sinal-icone" aria-hidden="true">💸</span>
+                        <div class="sinal-conteudo">
+                            <h4>Pedido Urgente de PIX ou Transferência</h4>
+                            <p>Seja um parente que trocou de número pedindo dinheiro ou um atendente de banco pedindo para fazer um PIX para "proteger sua conta", nunca envie dinheiro na hora.</p>
+                        </div>
+                    </div>
+
+                    <!-- Atitude 3 -->
+                    <div class="sinal-alerta">
+                        <span class="sinal-icone" aria-hidden="true">🔒</span>
+                        <div class="sinal-conteudo">
+                            <h4>Pedir sua Senha por Telefone</h4>
+                            <p>Nenhum banco de verdade ou órgão do governo (como o INSS) liga pedindo suas senhas, números de cartão ou códigos de segurança.</p>
+                        </div>
+                    </div>
+
+                    <!-- Atitude 4 -->
+                    <div class="sinal-alerta">
+                        <span class="sinal-icone" aria-hidden="true">🎁</span>
+                        <div class="sinal-conteudo">
+                            <h4>Prêmios incríveis com taxa de entrega</h4>
+                            <p>Se você "ganhou" um brinde (como um perfume ou celular), mas precisa pagar um valor pequeno de frete ou entrega na maquininha, desconfie na hora.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+
+        <!-- RODAPÉ -->
+        <footer>
+            <p><strong>Navegue com Calma e Segurança! 💙</strong></p>
+            <p>Guia Prático e Acessível para a Terceira Idade.</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>
