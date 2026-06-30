@@ -1,0 +1,219 @@
+/* --- ACESSIBILIDADE E PADRONIZAÇÃO VISUAL --- */
+:root {
+    --azul-escuro: #001F3F;    
+    --cinza-fundo: #F4F6F8;    
+    --amarelo-detalhe: #F1C40F; 
+    --vermelho-botao: #B30000;  
+    --fonte-acessivel: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background-color: var(--cinza-fundo);
+    color: #222222;
+    font-family: var(--fonte-acessivel);
+    font-size: 22px; /* Fonte grande e legível para idosos */
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+}
+
+/* --- BANNER SUPERIOR --- */
+.banner {
+    background-color: var(--azul-escuro);
+    color: #FFFFFF;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.banner h1 {
+    font-size: 2.3rem;
+    margin: 0 0 10px 0;
+}
+
+.banner p {
+    font-size: 1.3rem;
+    color: #DDDDDD;
+    margin: 0 0 25px 0;
+}
+
+/* Faixa amarela abaixo do banner igual ao fundo da imagem */
+.faixa-divisoria {
+    background-color: var(--amarelo-detalhe);
+    height: 6px;
+    width: 100%;
+}
+
+/* Botão Verde de Ajuda */
+.btn-ajuda {
+    background-color: #2E7D32;
+    color: white;
+    font-size: 1.3rem;
+    font-weight: bold;
+    padding: 16px 32px;
+    border: 2px solid white;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.btn-ajuda:hover {
+    background-color: #1B5E20;
+}
+
+/* --- CONTEÚDO PRINCIPAL --- */
+main {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background: white;
+    padding: 35px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+main h2 {
+    color: var(--azul-escuro);
+    font-size: 1.8rem;
+    margin-top: 0;
+    border-bottom: 3px solid #E0E0E0;
+    padding-bottom: 10px;
+}
+
+/* Estilo das Dicas */
+.lista-dicas {
+    list-style-type: none;
+    padding: 0;
+}
+
+.lista-dicas li {
+    background-color: #F0F4F8;
+    margin-bottom: 15px;
+    padding: 20px;
+    border-left: 6px solid var(--azul-escuro);
+    border-radius: 4px;
+}
+
+/* Marca texto amarelo para termos críticos */
+strong {
+    background-color: #FFF176;
+    color: black;
+    padding: 1px 5px;
+    border-radius: 3px;
+}
+
+/* Sinais de Golpe */
+.alerta-titulo {
+    color: var(--vermelho-botao);
+}
+
+.sinal-golpe {
+    border-left: 6px solid var(--vermelho-botao);
+    background-color: #FFEBEE;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 4px;
+    font-size: 1.05rem;
+}
+
+/* --- MODAL ESTILO DA IMAGEM --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 20, 40, 0.75); /* Fundo azul-escuro transparente focado */
+    display: none; 
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* Ativação via JS */
+.modal-overlay.mostrar {
+    display: flex;
+}
+
+/* Caixa branca do Modal da imagem */
+.modal-conteudo {
+    background-color: #FFFFFF;
+    max-width: 580px;
+    width: 100%;
+    border-radius: 24px; /* Cantos bem arredondados */
+    padding: 40px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    box-sizing: border-box;
+}
+
+/* Título de dentro do modal */
+.modal-titulo {
+    color: #0A2540; 
+    font-size: 1.9rem;
+    font-weight: bold;
+    margin: 0 0 12px 0;
+}
+
+/* Linha amarela fina abaixo do título */
+.linha-amarela-modal {
+    background-color: var(--amarelo-detalhe);
+    height: 4px;
+    width: 100%;
+    margin-bottom: 25px;
+    border-radius: 2px;
+}
+
+.modal-subtitulo {
+    font-size: 1.1rem;
+    color: #444444;
+    margin-bottom: 20px;
+}
+
+/* Lista ordenada interna */
+.modal-lista {
+    padding-left: 25px;
+    margin-bottom: 35px;
+}
+
+.modal-lista li {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    color: #333333;
+}
+
+/* Botão Fechar Pílula Vermelha */
+.btn-fechar-vermelho {
+    background-color: var(--vermelho-botao);
+    color: #FFFFFF;
+    font-size: 1.2rem;
+    font-weight: bold;
+    padding: 14px 45px;
+    border: none;
+    border-radius: 50px; /* Formato de cápsula perfeita */
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(179, 0, 0, 0.3);
+}
+
+.btn-fechar-vermelho:hover {
+    background-color: #900000;
+}
+
+footer {
+    background-color: #111111;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    margin-top: 60px;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 600px) {
+    body { font-size: 19px; }
+    .modal-conteudo { padding: 25px; border-radius: 16px; }
+    .btn-ajuda { width: 100%; }
+}
